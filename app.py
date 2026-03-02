@@ -1,10 +1,10 @@
-import sys, os
+import os
 import discord
 from discord.ext import commands
 from deep_translator import GoogleTranslator
 
 
-TOKEN = "#######################################################"
+TOKEN = os.getenv("DISCORD_TOKEN")
 PREFIX = "!"
 intents = discord.Intents.default()
 intents.message_content = True
