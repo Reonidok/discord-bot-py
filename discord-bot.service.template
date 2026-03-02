@@ -1,0 +1,15 @@
+[Unit]
+Description=Discord Translation Bot
+After=network.target
+
+[Service]
+Type=simple
+User={{USER}}
+WorkingDirectory={{WORKDIR}}
+Environment=DISCORD_TOKEN={{TOKEN}}
+ExecStart={{WORKDIR}}/venv/bin/python app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
