@@ -1,2 +1,5 @@
-discord.py>=2.3.0
+discord.py>=2.5.0
 deep-translator
+python-dotenv
+anthropic
+openai
