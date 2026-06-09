@@ -69,6 +69,11 @@ PAID_COOLDOWN_SECONDS = PAID_COOLDOWN_HOURS * 3600
 EXPLAIN_REQUIRE_CONSENT = _bool_env("EXPLAIN_REQUIRE_CONSENT", True)
 CONSENT_TIMEOUT_SECONDS = _int_env("CONSENT_TIMEOUT_SECONDS", 60)
 
+# Flag-reaction translation engine: "api" (free GoogleTranslator) or "llm" (uses the
+# providers above). Switchable at runtime with the /translator command. The LLM engine
+# falls back to the API translator if the LLM fails or the daily budget is exhausted.
+TRANSLATE_ENGINE = os.getenv("TRANSLATE_ENGINE", "api").strip().lower()
+
 # --- Budget ---
 DAILY_TOKEN_LIMIT = _int_env("DAILY_TOKEN_LIMIT", 200000)
 USAGE_FILE = Path(os.getenv("USAGE_STATE_FILE", "usage_state.json"))

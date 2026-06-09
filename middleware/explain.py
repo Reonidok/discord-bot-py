@@ -5,7 +5,7 @@ import base64
 
 import discord
 
-from . import budget, config, consent, llm
+from . import budget, config, consent, llm, textutil
 from . import messages as msg
 
 
@@ -67,15 +67,6 @@ async def _gather_content(replied):
     return text, images
 
 
-async def _send_long_reply(message, text):
-    """Reply, splitting into <=2000 char chunks (the first chunk is the reply)."""
-    chunks = [text[i:i + config.MAX_REPLY_CHARS]
-              for i in range(0, len(text), config.MAX_REPLY_CHARS)] or [text]
-    await message.reply(chunks[0], mention_author=False)
-    for chunk in chunks[1:]:
-        await message.channel.send(chunk)
-
-
 async def handle(bot, message, question):
     """Entry point for a `/explain` command sent as a reply to another message."""
     ref = message.reference
@@ -133,4 +124,4 @@ async def handle(bot, message, question):
         await message.reply(msg.fail(lang), mention_author=False)
         return
 
-    await _send_long_reply(message, answer)
+    await textutil.send_chunked(message, answer, config.MAX_REPLY_CHARS)

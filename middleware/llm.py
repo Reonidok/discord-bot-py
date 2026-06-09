@@ -69,7 +69,7 @@ def provider_summary():
     return out
 
 
-async def _call_anthropic(api_key, user_text, images):
+async def _call_anthropic(api_key, system, user_text, images):
     import anthropic
 
     client = anthropic.AsyncAnthropic(api_key=api_key)
@@ -82,7 +82,7 @@ async def _call_anthropic(api_key, user_text, images):
     resp = await client.messages.create(
         model=config.ANTHROPIC_MODEL,
         max_tokens=config.MAX_OUTPUT_TOKENS,
-        system=config.SYSTEM_PROMPT,
+        system=system,
         messages=[{"role": "user", "content": content}],
     )
     text = "".join(block.text for block in resp.content if getattr(block, "type", None) == "text")
@@ -95,7 +95,7 @@ def _usage_tokens(resp):
     return ((usage.prompt_tokens or 0) + (usage.completion_tokens or 0)) if usage else 0
 
 
-async def _call_openai(api_key, user_text, images):
+async def _call_openai(api_key, system, user_text, images):
     import openai
 
     client = openai.AsyncOpenAI(api_key=api_key)
@@ -103,7 +103,7 @@ async def _call_openai(api_key, user_text, images):
         model=config.OPENAI_MODEL,
         max_completion_tokens=config.OPENAI_MAX_OUTPUT_TOKENS,
         messages=[
-            {"role": "system", "content": config.SYSTEM_PROMPT},
+            {"role": "system", "content": system},
             {"role": "user", "content": _openai_style_content(user_text, images)},
         ],
     )
@@ -119,7 +119,7 @@ async def _call_openai(api_key, user_text, images):
     return text, _usage_tokens(resp)
 
 
-async def _call_gemini(api_key, user_text, images):
+async def _call_gemini(api_key, system, user_text, images):
     # Gemini's OpenAI-compatible endpoint — reuse the OpenAI SDK with a custom base_url.
     import openai
 
@@ -128,7 +128,7 @@ async def _call_gemini(api_key, user_text, images):
         model=config.GEMINI_MODEL,
         max_tokens=config.GEMINI_MAX_OUTPUT_TOKENS,
         messages=[
-            {"role": "system", "content": config.SYSTEM_PROMPT},
+            {"role": "system", "content": system},
             {"role": "user", "content": _openai_style_content(user_text, images)},
         ],
     )
@@ -143,31 +143,49 @@ async def _call_gemini(api_key, user_text, images):
     return text, _usage_tokens(resp)
 
 
-async def explain(user_text, images):
-    """Try each configured key in order; return (text, tokens). Raise if all fail.
+async def _run(system, user_text, images):
+    """Try each configured key in PROVIDER_ORDER; return (text, tokens). Raise if all fail.
 
-    Paid keys that errored recently are skipped until their cooldown expires, so
-    we fall straight through to free Gemini instead of retrying a broken paid key.
+    Paid keys that errored recently are skipped until their cooldown expires, so we
+    fall straight through to free Gemini instead of retrying a broken paid key.
     """
     last_error = None
     for provider, key in _attempts():
         if provider in _PAID and _in_cooldown(key):
-            print(f"[explain] skipping '{provider}' — on cooldown after a recent failure")
+            print(f"[llm] skipping '{provider}' — on cooldown after a recent failure")
             continue
         try:
             if provider == "anthropic":
-                return await _call_anthropic(key, user_text, images)
+                return await _call_anthropic(key, system, user_text, images)
             if provider == "openai":
-                return await _call_openai(key, user_text, images)
+                return await _call_openai(key, system, user_text, images)
             if provider == "gemini":
-                return await _call_gemini(key, user_text, images)
+                return await _call_gemini(key, system, user_text, images)
             continue  # unknown provider name in PROVIDER_ORDER
         except Exception as e:
             last_error = e
             if provider in _PAID:
                 _cooldowns[key] = time.monotonic()
-                print(f"[explain] provider '{provider}' failed: {type(e).__name__}: {e} "
+                print(f"[llm] provider '{provider}' failed: {type(e).__name__}: {e} "
                       f"— paused for {config.PAID_COOLDOWN_HOURS}h")
             else:
-                print(f"[explain] provider '{provider}' failed: {type(e).__name__}: {e}")
+                print(f"[llm] provider '{provider}' failed: {type(e).__name__}: {e}")
     raise last_error or RuntimeError("No LLM providers available")
+
+
+async def explain(user_text, images):
+    """LLM explanation of a message's text and/or images. Returns (text, tokens)."""
+    return await _run(config.SYSTEM_PROMPT, user_text, images)
+
+
+def _translate_system(lang):
+    return (
+        f"You are a translation engine. Translate the user's message into the language "
+        f"with ISO code '{lang}'. Output ONLY the translation — no quotes, no notes, no "
+        f"original text, no language labels."
+    )
+
+
+async def translate(text, lang):
+    """LLM translation of `text` into ISO `lang`. Returns (translation, tokens)."""
+    return await _run(_translate_system(lang), text, [])
