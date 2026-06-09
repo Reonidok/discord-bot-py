@@ -74,12 +74,12 @@ def _reply_setup(replied_text="hi there"):
     replied = FakeMessage(content=replied_text, id=5, channel=channel)
     channel._messages[5] = replied
     ref = FakeReference(message_id=5, channel_id=100, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=channel, reference=ref, author=FakeUser(1))
+    msg = FakeMessage(content="!explain", id=9, channel=channel, reference=ref, author=FakeUser(1))
     return msg
 
 
 async def test_handle_not_a_reply():
-    msg = FakeMessage(content="/explain", reference=None)
+    msg = FakeMessage(content="!explain", reference=None)
     await explain.handle(FakeBot(), msg, "")
     assert len(msg.replies) == 1   # usage hint
 
@@ -168,7 +168,7 @@ async def test_resolve_replied_resolved_is_discord_message():
     # without ever touching the channel.
     resolved = _bare_discord_message("from resolved")
     ref = FakeReference(message_id=5, channel_id=100, resolved=resolved)
-    msg = FakeMessage(content="/explain", id=9, channel=FakeChannel(id=100), reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=FakeChannel(id=100), reference=ref)
     out = await explain._resolve_replied(FakeBot(), msg)
     assert out is resolved
 
@@ -182,7 +182,7 @@ async def test_resolve_replied_cross_channel_get_channel():
 
     current = FakeChannel(id=100)
     ref = FakeReference(message_id=7, channel_id=200, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=current, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=current, reference=ref)
 
     out = await explain._resolve_replied(bot, msg)
     assert out is replied
@@ -205,7 +205,7 @@ async def test_resolve_replied_cross_channel_fetch_channel_fallback():
 
     current = FakeChannel(id=100)
     ref = FakeReference(message_id=7, channel_id=200, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=current, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=current, reference=ref)
 
     out = await explain._resolve_replied(bot, msg)
     assert out is replied
@@ -217,7 +217,7 @@ async def test_resolve_replied_same_channel_fetch():
     replied = FakeMessage(content="same-channel", id=5, channel=channel)
     channel._messages[5] = replied
     ref = FakeReference(message_id=5, channel_id=100, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=channel, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=channel, reference=ref)
 
     out = await explain._resolve_replied(FakeBot(), msg)
     assert out is replied
@@ -229,7 +229,7 @@ async def test_resolve_replied_no_channel_id_uses_current():
     replied = FakeMessage(content="no-channel-id", id=5, channel=channel)
     channel._messages[5] = replied
     ref = FakeReference(message_id=5, channel_id=None, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=channel, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=channel, reference=ref)
 
     out = await explain._resolve_replied(FakeBot(), msg)
     assert out is replied
@@ -246,7 +246,7 @@ async def test_handle_resolve_raises_replies_fail(monkeypatch):
     channel.fetch_message = boom_fetch
 
     ref = FakeReference(message_id=5, channel_id=100, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=channel, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=channel, reference=ref)
 
     called = {"n": 0}
     async def fake_explain(u, i):
@@ -269,7 +269,7 @@ async def test_handle_resolve_raises_fail_lang_ru(monkeypatch):
     channel.fetch_message = boom_fetch
 
     ref = FakeReference(message_id=5, channel_id=100, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=channel, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=channel, reference=ref)
 
     await explain.handle(FakeBot(), msg, "объясни это")
     assert msg.replies[-1][0] == messages.fail("ru")
@@ -281,7 +281,7 @@ async def test_handle_nothing_to_explain(monkeypatch):
     replied = FakeMessage(content="", id=5, channel=channel)   # no text, no attachments
     channel._messages[5] = replied
     ref = FakeReference(message_id=5, channel_id=100, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=channel, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=channel, reference=ref)
 
     called = {"n": 0}
     async def fake_explain(u, i):
@@ -418,7 +418,7 @@ async def test_resolve_replied_resolved_must_be_discord_message():
     real = FakeMessage(content="from fetch", id=5, channel=channel)
     channel._messages[5] = real
     ref = FakeReference(message_id=5, channel_id=100, resolved=fake_resolved)
-    msg = FakeMessage(content="/explain", id=9, channel=channel, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=channel, reference=ref)
 
     out = await explain._resolve_replied(FakeBot(), msg)
     assert out is real
@@ -438,7 +438,7 @@ async def test_resolve_replied_cross_channel_prefers_get_channel_over_fetch():
 
     current = FakeChannel(id=100)
     ref = FakeReference(message_id=7, channel_id=200, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=current, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=current, reference=ref)
 
     out = await explain._resolve_replied(bot, msg)
     assert out is replied
@@ -459,7 +459,7 @@ async def test_resolve_replied_cross_channel_fetches_from_resolved_channel():
     current.fetch_message = current_fetch_boom
 
     ref = FakeReference(message_id=7, channel_id=200, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=current, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=current, reference=ref)
 
     out = await explain._resolve_replied(bot, msg)
     assert out is replied
@@ -552,7 +552,7 @@ async def test_handle_nothing_checked_before_providers(monkeypatch):
     replied = FakeMessage(content="", id=5, channel=channel)
     channel._messages[5] = replied
     ref = FakeReference(message_id=5, channel_id=100, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, channel=channel, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, channel=channel, reference=ref)
 
     await explain.handle(FakeBot(), msg, "")
     assert msg.replies[-1][0] == messages.nothing("en")
@@ -643,7 +643,7 @@ async def test_handle_not_a_reply_no_message_id(monkeypatch):
     monkeypatch.setattr(llm, "explain", fake_explain)
 
     ref = FakeReference(message_id=None, channel_id=100, resolved=None)
-    msg = FakeMessage(content="/explain", id=9, reference=ref)
+    msg = FakeMessage(content="!explain", id=9, reference=ref)
     await explain.handle(FakeBot(), msg, "")
     assert msg.replies[-1][0] == messages.usage("en")
     assert budget._current()["tokens"] == 0
@@ -652,6 +652,6 @@ async def test_handle_not_a_reply_no_message_id(monkeypatch):
 async def test_handle_usage_lang_follows_question_ru():
     # On the non-reply path the usage hint language follows the question text
     # (Cyrillic -> ru), falling back to message.content when no question.
-    msg = FakeMessage(content="/explain", reference=None)
+    msg = FakeMessage(content="!explain", reference=None)
     await explain.handle(FakeBot(), msg, "объясни")
     assert msg.replies[-1][0] == messages.usage("ru")

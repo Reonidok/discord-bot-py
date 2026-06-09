@@ -2,7 +2,7 @@
 
 - config            — settings from env / .env
 - translate         — flag-reaction translation (handle_flag_reaction)
-- explain           — /explain orchestration (handle)
+- explain           — !explain orchestration (handle)
 - llm               — LLM providers + fallback
 - budget            — daily token budget
 - messages          — user-facing refusal/helper strings

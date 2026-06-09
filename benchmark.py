@@ -1,6 +1,6 @@
 """Micro-benchmark of the bot's LOCAL hot paths (CPU/disk only).
 
-NOTE: real-world /explain and translation latency is dominated by network calls
+NOTE: real-world !explain and translation latency is dominated by network calls
 to the LLM / translation APIs and to Discord (hundreds of ms to seconds). Those
 are NOT measured here — this only covers the local processing the bot does per
 event, so you can see that none of it is a bottleneck.
@@ -82,7 +82,7 @@ def main():
     for name, iters, per, ops in results:
         print(f"{name:<44}{iters:>8,}{per:>11.3f}{ops:>15,.0f}")
     print("=" * 78)
-    print("Reminder: a real /explain call is dominated by the LLM round-trip "
+    print("Reminder: a real !explain call is dominated by the LLM round-trip "
           "(~1-10 s),\nnot by any of the above (all sub-millisecond).")
 
 

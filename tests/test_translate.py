@@ -109,30 +109,30 @@ async def test_flag_reaction_cache_skips(monkeypatch):
     assert msg.replies == []   # cached -> skipped
 
 
-# --- /translator command --------------------------------------------------
+# --- !translator command --------------------------------------------------
 
 async def test_command_shows_engine():
-    msg = FakeMessage(content="/translator", author=FakeMember())
+    msg = FakeMessage(content="!translator", author=FakeMember())
     await translate.handle_command(msg, "")
     assert "api" in msg.replies[-1][0].lower()
 
 
 async def test_command_switch_requires_admin():
-    msg = FakeMessage(content="/translator llm", author=FakeMember(admin=False))
+    msg = FakeMessage(content="!translator llm", author=FakeMember(admin=False))
     await translate.handle_command(msg, "llm")
     assert translate.get_engine() == "api"          # unchanged
     assert "admin" in msg.replies[-1][0].lower()
 
 
 async def test_command_admin_switch():
-    msg = FakeMessage(content="/translator llm", author=FakeMember(admin=True))
+    msg = FakeMessage(content="!translator llm", author=FakeMember(admin=True))
     await translate.handle_command(msg, "llm")
     assert translate.get_engine() == "llm"
     assert "llm" in msg.replies[-1][0].lower()
 
 
 async def test_command_invalid_engine():
-    msg = FakeMessage(content="/translator x", author=FakeMember(admin=True))
+    msg = FakeMessage(content="!translator x", author=FakeMember(admin=True))
     await translate.handle_command(msg, "x")
     assert translate.get_engine() == "api"          # unchanged
 

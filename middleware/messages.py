@@ -31,8 +31,8 @@ def fail(lang):
 
 def usage(lang):
     if lang == "ru":
-        return "ℹ️ Ответь (reply) на сообщение и напиши `/explain`."
-    return "ℹ️ Reply to a message and type `/explain`."
+        return "ℹ️ Ответь (reply) на сообщение и напиши `!explain`."
+    return "ℹ️ Reply to a message and type `!explain`."
 
 
 def nothing(lang):

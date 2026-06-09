@@ -2,7 +2,7 @@
 
 The counter is authoritative in memory (so a failed disk write never loses the
 running total) and persisted to disk best-effort. reserve()/settle() make the
-check-and-spend atomic, so concurrent /explain calls can't blow past the cap by
+check-and-spend atomic, so concurrent !explain calls can't blow past the cap by
 more than one in-flight reservation.
 """
 import json

@@ -37,16 +37,16 @@ def _install_spies(monkeypatch):
 
 async def test_on_message_ignores_bot_authors(monkeypatch):
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/explain do it", author=FakeUser(bot=True))
+    msg = FakeMessage(content="!explain do it", author=FakeUser(bot=True))
     await app.on_message(msg)
     assert calls == []  # nothing dispatched at all
 
 
-# --- on_message: /explain dispatch -------------------------------------------
+# --- on_message: !explain dispatch -------------------------------------------
 
 async def test_on_message_explain_dispatches_with_stripped_question(monkeypatch):
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/explain please explain this", author=FakeUser(bot=False))
+    msg = FakeMessage(content="!explain please explain this", author=FakeUser(bot=False))
     await app.on_message(msg)
 
     explain_calls = [c for c in calls if c[0] == "explain"]
@@ -63,19 +63,19 @@ async def test_on_message_explain_dispatches_with_stripped_question(monkeypatch)
 async def test_on_message_explain_leading_ws_and_mixed_case(monkeypatch):
     calls = _install_spies(monkeypatch)
     # leading whitespace + mixed case still matches (^\s* and re.IGNORECASE)
-    msg = FakeMessage(content="  /Explain", author=FakeUser(bot=False))
+    msg = FakeMessage(content="  !Explain", author=FakeUser(bot=False))
     await app.on_message(msg)
 
     assert [c[0] for c in calls] == ["explain"]
     _, args, _ = calls[0]
-    assert args[2] == ""  # nothing after /explain -> empty question
+    assert args[2] == ""  # nothing after !explain -> empty question
 
 
-# --- on_message: /translator dispatch ----------------------------------------
+# --- on_message: !translator dispatch ----------------------------------------
 
 async def test_on_message_translator_dispatches_with_arg(monkeypatch):
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/translator llm", author=FakeUser(bot=False))
+    msg = FakeMessage(content="!translator llm", author=FakeUser(bot=False))
     await app.on_message(msg)
 
     assert [c[0] for c in calls] == ["translator"]
@@ -87,7 +87,7 @@ async def test_on_message_translator_dispatches_with_arg(monkeypatch):
 
 async def test_on_message_translator_no_arg(monkeypatch):
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/translator", author=FakeUser(bot=False))
+    msg = FakeMessage(content="!translator", author=FakeUser(bot=False))
     await app.on_message(msg)
 
     assert [c[0] for c in calls] == ["translator"]
@@ -119,20 +119,20 @@ async def test_on_message_empty_content_goes_to_process_commands(monkeypatch):
 # --- on_message: word-boundary edge cases (true regex semantics) -------------
 
 async def test_on_message_explainable_does_not_match_explain(monkeypatch):
-    # "/explainable" — no \b after "explain" (n followed by a), so NOT an /explain
-    # command. It is also not /translator, so it falls through to process_commands.
+    # "!explainable" — no \b after "explain" (n followed by a), so NOT an !explain
+    # command. It is also not !translator, so it falls through to process_commands.
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/explainable", author=FakeUser(bot=False))
+    msg = FakeMessage(content="!explainable", author=FakeUser(bot=False))
     await app.on_message(msg)
 
     assert [c[0] for c in calls] == ["process"]
 
 
 async def test_on_message_explain_dash_foo_matches(monkeypatch):
-    # "/explain-foo" — \b sits between "n" and "-", so it DOES match; the captured
+    # "!explain-foo" — \b sits between "n" and "-", so it DOES match; the captured
     # tail is "-foo", stripped to "-foo".
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/explain-foo", author=FakeUser(bot=False))
+    msg = FakeMessage(content="!explain-foo", author=FakeUser(bot=False))
     await app.on_message(msg)
 
     assert [c[0] for c in calls] == ["explain"]
@@ -170,7 +170,7 @@ async def test_on_ready_with_providers(monkeypatch):
     monkeypatch.setattr(app.llm, "has_providers", lambda: True)
     monkeypatch.setattr(app.llm, "provider_summary", lambda: ["X"])
     monkeypatch.setattr(config, "DAILY_TOKEN_LIMIT", 200000)
-    # Should print the "/explain enabled" branch and return without raising.
+    # Should print the "!explain enabled" branch and return without raising.
     assert await app.on_ready() is None
 
 
@@ -181,7 +181,7 @@ async def test_on_ready_without_providers(monkeypatch):
     def _boom():
         raise AssertionError("provider_summary should not be called when no providers")
     monkeypatch.setattr(app.llm, "provider_summary", _boom)
-    # Should print the "/explain disabled" branch and return without raising.
+    # Should print the "!explain disabled" branch and return without raising.
     assert await app.on_ready() is None
 
 
@@ -196,7 +196,7 @@ async def test_on_ready_without_providers(monkeypatch):
 async def test_on_message_explain_strips_trailing_whitespace(monkeypatch):
     # group(1).strip() must trim BOTH ends, not just the leading command ws.
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/explain   the middle text   ", author=FakeUser(bot=False))
+    msg = FakeMessage(content="!explain   the middle text   ", author=FakeUser(bot=False))
     await app.on_message(msg)
 
     assert [c[0] for c in calls] == ["explain"]
@@ -205,27 +205,27 @@ async def test_on_message_explain_strips_trailing_whitespace(monkeypatch):
     assert kwargs == {}                    # dispatched positionally, no stray kwargs
 
 
-# --- on_message: /explain wins outright; nothing else runs even with noise ---
+# --- on_message: !explain wins outright; nothing else runs even with noise ---
 
 async def test_on_message_explain_suppresses_translator_and_process(monkeypatch):
-    # A line that starts with /explain but also literally contains "/translator"
+    # A line that starts with !explain but also literally contains "!translator"
     # must still go ONLY to explain (the early `return` short-circuits the rest).
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/explain now run /translator llm too",
+    msg = FakeMessage(content="!explain now run !translator llm too",
                       author=FakeUser(bot=False))
     await app.on_message(msg)
 
     assert [c[0] for c in calls] == ["explain"]   # exactly one dispatch
     _, args, _ = calls[0]
-    assert args[2] == "now run /translator llm too"
+    assert args[2] == "now run !translator llm too"
 
 
-# --- on_message: /translator does not fall through to process_commands -------
+# --- on_message: !translator does not fall through to process_commands -------
 
 async def test_on_message_translator_suppresses_process(monkeypatch):
     # The translator branch must `return` before process_commands.
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/Translator  API ", author=FakeUser(bot=False))
+    msg = FakeMessage(content="!Translator  API ", author=FakeUser(bot=False))
     await app.on_message(msg)
 
     assert [c[0] for c in calls] == ["translator"]  # process NOT in the log
@@ -256,12 +256,12 @@ async def test_on_message_bot_author_does_not_touch_content(monkeypatch):
     assert calls == []
 
 
-# --- on_message: a /translator emitted by a BOT is ignored -------------------
+# --- on_message: a !translator emitted by a BOT is ignored -------------------
 
 async def test_on_message_bot_translator_command_ignored(monkeypatch):
     # Even a perfectly-matching command from a bot author dispatches nothing.
     calls = _install_spies(monkeypatch)
-    msg = FakeMessage(content="/translator llm", author=FakeUser(bot=True))
+    msg = FakeMessage(content="!translator llm", author=FakeUser(bot=True))
     await app.on_message(msg)
     assert calls == []
 
@@ -275,7 +275,7 @@ async def test_on_message_propagates_handler_exception(monkeypatch):
         raise RuntimeError("boom from explain")
     monkeypatch.setattr(app, "handle_explain", _raise)
 
-    msg = FakeMessage(content="/explain x", author=FakeUser(bot=False))
+    msg = FakeMessage(content="!explain x", author=FakeUser(bot=False))
     raised = None
     try:
         await app.on_message(msg)
@@ -294,7 +294,7 @@ async def test_on_reaction_add_forwards_exact_objects_only(monkeypatch):
     user = FakeUser(id=99, bot=False)
     await app.on_reaction_add(reaction, user)
 
-    # ONLY the flag handler — not explain/translator/process.
+    # ONLY the flag handler — not explain!translator/process.
     assert [c[0] for c in calls] == ["flag"]
     _, args, kwargs = calls[0]
     assert args == (reaction, user)   # exact identity + order, nothing extra
@@ -334,11 +334,11 @@ async def test_on_ready_with_providers_prints_summary(monkeypatch, capsys):
     assert "TestBot#0001" in out
     assert "translation engine: api" in out
     # The "enabled" branch: providers joined by " → " and the live budget number.
-    assert "/explain enabled" in out
+    assert "!explain enabled" in out
     assert "gemini → anthropic" in out
     assert "daily budget 123456 tokens" in out
     # The disabled message must NOT appear.
-    assert "/explain disabled" not in out
+    assert "!explain disabled" not in out
 
 
 async def test_on_ready_engine_line_reflects_get_engine(monkeypatch, capsys):
@@ -366,10 +366,10 @@ async def test_on_ready_without_providers_prints_disabled(monkeypatch, capsys):
     await app.on_ready()
     out = capsys.readouterr().out
 
-    assert "/explain disabled" in out
+    assert "!explain disabled" in out
     assert "GEMINI_API_KEY" in out
     # The enabled branch must NOT have printed.
-    assert "/explain enabled" not in out
+    assert "!explain enabled" not in out
 
 
 async def test_on_ready_consults_has_providers(monkeypatch):

@@ -39,7 +39,7 @@ def _bool_env(name, default):
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 PREFIX = "!"
 
-# --- LLM (/explain). Multiple keys per provider may be comma-separated for fallback.
+# --- LLM (!explain). Multiple keys per provider may be comma-separated for fallback.
 # PROVIDER_ORDER sets the fallback order; within each provider every key is tried in turn.
 # Default tries free Gemini first, then the paid ones. Gemini has a free tier, so a
 # key-free-of-charge setup is just GEMINI_API_KEY alone. ---
@@ -65,12 +65,12 @@ GEMINI_REASONING_EFFORT = os.getenv("GEMINI_REASONING_EFFORT", "low")
 PAID_COOLDOWN_HOURS = _int_env("PAID_COOLDOWN_HOURS", 24)
 PAID_COOLDOWN_SECONDS = PAID_COOLDOWN_HOURS * 3600
 
-# Show a consent prompt (data may be sent to an external AI) before each /explain.
+# Show a consent prompt (data may be sent to an external AI) before each !explain.
 EXPLAIN_REQUIRE_CONSENT = _bool_env("EXPLAIN_REQUIRE_CONSENT", True)
 CONSENT_TIMEOUT_SECONDS = _int_env("CONSENT_TIMEOUT_SECONDS", 60)
 
 # Flag-reaction translation engine: "api" (free GoogleTranslator) or "llm" (uses the
-# providers above). Switchable at runtime with the /translator command. The LLM engine
+# providers above). Switchable at runtime with the !translator command. The LLM engine
 # falls back to the API translator if the LLM fails or the daily budget is exhausted.
 TRANSLATE_ENGINE = os.getenv("TRANSLATE_ENGINE", "api").strip().lower()
 

@@ -1,4 +1,4 @@
-"""/explain orchestration: resolve the replied-to message, gather its text and
+"""!explain orchestration: resolve the replied-to message, gather its text and
 images, enforce the budget, call the LLM, and reply.
 """
 import base64
@@ -68,7 +68,7 @@ async def _gather_content(replied):
 
 
 async def handle(bot, message, question):
-    """Entry point for a `/explain` command sent as a reply to another message."""
+    """Entry point for a `!explain` command sent as a reply to another message."""
     ref = message.reference
     if not ref or not ref.message_id:
         await message.reply(msg.usage(msg.lang_for(question or message.content)), mention_author=False)

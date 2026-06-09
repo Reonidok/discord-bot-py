@@ -1,16 +1,16 @@
-"""Consent prompt shown before /explain sends anything to an external AI.
+"""Consent prompt shown before !explain sends anything to an external AI.
 
 A bilingual (EN/JP) warning with Agree/Cancel buttons. Only the user who invoked
-/explain can press a button. Returns whether they agreed.
+!explain can press a button. Returns whether they agreed.
 """
 import discord
 
 from . import config
 
 CONSENT_TEXT = (
-    "⚠️ **/explain** will send this message — and any images — to an external AI service. "
+    "⚠️ **!explain** will send this message — and any images — to an external AI service. "
     "On its **free tier the data may be used to improve the AI model.**\n"
-    "⚠️ **/explain** はこのメッセージと画像を外部AIに送信します。"
+    "⚠️ **!explain** はこのメッセージと画像を外部AIに送信します。"
     "**無料枠では、データがモデルの改善に使用される場合があります。**\n\n"
     "Continue? / 続けますか？"
 )

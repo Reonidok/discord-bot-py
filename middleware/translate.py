@@ -1,7 +1,7 @@
 """Flag-reaction translation: react to a message with a country flag and the bot
 replies with the message translated into that flag's language.
 
-Two engines, switchable at runtime via the /translator command:
+Two engines, switchable at runtime via the !translator command:
 - "api": free GoogleTranslator (deep_translator)
 - "llm": the configured LLM providers (falls back to the API translator on failure
   or when the daily token budget is exhausted, so translation never just breaks).
@@ -107,11 +107,11 @@ async def handle_flag_reaction(reaction, user):
 
 
 async def handle_command(message, arg):
-    """`/translator` shows the current engine; `/translator <api|llm>` switches it (admin)."""
+    """`!translator` shows the current engine; `!translator <api|llm>` switches it (admin)."""
     if not arg:
         await message.reply(
             f"🔤 Translation engine: **{_engine}** (`api` | `llm`). "
-            f"Switch with `/translator llm` or `/translator api`.",
+            f"Switch with `!translator llm` or `!translator api`.",
             mention_author=False,
         )
         return
@@ -123,5 +123,5 @@ async def handle_command(message, arg):
     if set_engine(arg):
         await message.reply(f"✅ Translation engine switched to **{_engine}**.", mention_author=False)
     else:
-        await message.reply("❓ Unknown engine. Use `/translator api` or `/translator llm`.",
+        await message.reply("❓ Unknown engine. Use `!translator api` or `!translator llm`.",
                             mention_author=False)
