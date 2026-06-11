@@ -72,8 +72,8 @@ python benchmark.py                    # local hot-path performance report
 ```
 
 ## systemd (Linux)
-`install.sh` reads `DISCORD_TOKEN` from the environment, creates a venv, and installs/enables a service. Put LLM keys in `.env` in the repo directory (it's loaded automatically from the service's working directory):
+`install.sh` creates a venv and installs/enables a service that loads all config from `.env` in the repo directory (`EnvironmentFile=` — no secrets in the unit file). The token comes from `.env`; if you export `DISCORD_TOKEN` instead, the script writes it into `.env` for you. LLM keys go in the same `.env`:
 ```bash
-export DISCORD_TOKEN=...
+export DISCORD_TOKEN=...   # optional if .env already has it
 ./install.sh
 ```

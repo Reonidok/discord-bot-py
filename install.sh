@@ -9,13 +9,26 @@ echo "▶ Installing Discord bot as systemd service"
 echo "▶ User: $USER_NAME"
 echo "▶ Directory: $WORKDIR"
 
-# --- TOKEN ---
-if [ -z "$DISCORD_TOKEN" ]; then
-  echo "❌ DISCORD_TOKEN is not set"
-  echo "Run:"
-  echo "export DISCORD_TOKEN=YOUR_TOKEN"
+# --- TOKEN / .env ---
+# The service reads config via EnvironmentFile=.env (no token baked into the unit).
+ENV_FILE="$WORKDIR/.env"
+
+if [ -n "$DISCORD_TOKEN" ]; then
+  if grep -qs '^DISCORD_TOKEN=' "$ENV_FILE"; then
+    echo "▶ Updating DISCORD_TOKEN in .env"
+    sed -i "s|^DISCORD_TOKEN=.*|DISCORD_TOKEN=$DISCORD_TOKEN|" "$ENV_FILE"
+  else
+    echo "▶ Writing DISCORD_TOKEN to .env"
+    printf 'DISCORD_TOKEN=%s\n' "$DISCORD_TOKEN" >> "$ENV_FILE"
+  fi
+elif ! grep -qs '^DISCORD_TOKEN=..' "$ENV_FILE"; then
+  echo "❌ DISCORD_TOKEN is not set and $ENV_FILE has no DISCORD_TOKEN"
+  echo "Either:"
+  echo "  export DISCORD_TOKEN=YOUR_TOKEN   # install.sh will write it into .env"
+  echo "or put DISCORD_TOKEN=YOUR_TOKEN into $ENV_FILE yourself"
   exit 1
 fi
+chmod 600 "$ENV_FILE"
 
 # --- Python ---
 if ! command -v python3 >/dev/null; then
@@ -47,7 +60,7 @@ After=network.target
 Type=simple
 User=$USER_NAME
 WorkingDirectory=$WORKDIR
-Environment=DISCORD_TOKEN=$DISCORD_TOKEN
+EnvironmentFile=$ENV_FILE
 ExecStart=$WORKDIR/venv/bin/python app.py
 Restart=always
 RestartSec=5
